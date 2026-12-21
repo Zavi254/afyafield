@@ -1,0 +1,16 @@
+{
+  "name": "afyafield",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Offline-first field-visit logger for community health workers.",
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter api --filter web dev",
+    "build": "pnpm --recursive build",
+    "typecheck": "pnpm --recursive typecheck",
+    "test": "pnpm --recursive test"
+  }
+}
