@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ClientType {
+  mother
+  child
+}
+
+enum Sex {
+  female
+  male
+}
+
+enum DangerSign {
+  none
+  severe_wasting
+  bilateral_edema
+  unable_to_feed
+  convulsions
+  fever
+}
+
+enum OpStatus {
+  applied
+  duplicate
+  conflict
+}
+
+enum ConflictResolution {
+  keep_server
+  keep_mine
+  merged
+}
+
+model Chw {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  households Household[]
+}
+
+model Household {
+  id        String   @id @default(uuid())
+  version   Int
+  updatedAt DateTime
+  deleted   Boolean
+
+  // Server-assigned pull cursor; never sent by the client.
+  serverSeq Int @default(autoincrement())
+
+  chwId    String
+  chw      Chw    @relation(fields: [chwId], references: [id])
+  headName String
+  village  String
+  notes    String?
+
+  clients Client[]
+
+  @@index([serverSeq])
+  @@index([chwId])
+}
+
+model Client {
+  id        String   @id @default(uuid())
+  version   Int
+  updatedAt DateTime
+  deleted   Boolean
+
+  serverSeq Int @default(autoincrement())
+
+  householdId String
+  household   Household  @relation(fields: [householdId], references: [id])
+  type        ClientType
+  name        String
+  dateOfBirth DateTime   @db.Date
+  sex         Sex
+
+  visits Visit[]
+
+  @@index([serverSeq])
+  @@index([householdId])
+}
+
+model Visit {
+  id        String   @id @default(uuid())
+  version   Int
+  updatedAt DateTime
+  deleted   Boolean
+
+  serverSeq Int @default(autoincrement())
+
+  clientId    String
+  client      Client       @relation(fields: [clientId], references: [id])
+  visitedAt   DateTime
+  weightKg    Float
+  muacCm      Float?
+  dangerSigns DangerSign[]
+  photoId     String?
+  // Flattened from Zod's nested { lat, lng } — Postgres has no composite type.
+  gpsLat      Float?
+  gpsLng      Float?
+  notes       String?
+
+  @@index([serverSeq])
+  @@index([clientId])
+}
+
+model ProcessedOp {
+  opId        String   @id @default(uuid())
+  chwId       String
+  status      OpStatus
+  serverSeq   Int      @default(autoincrement())
+  processedAt DateTime @default(now())
+
+  @@index([chwId])
+}
+
+model Conflict {
+  id           String              @id @default(uuid())
+  chwId        String
+  opId         String
+  // Polymorphic payload keyed by entity type; Prisma can't model a Zod
+  // discriminated union, so this is validated in the service layer instead.
+  clientEntity Json
+  serverEntity Json
+  createdAt    DateTime            @default(now())
+  resolvedAt   DateTime?
+  resolution   ConflictResolution?
+
+  @@index([chwId])
+  @@index([opId])
+}
