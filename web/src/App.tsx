@@ -1,5 +1,7 @@
+import { Text } from '@mantine/core';
+
 function App() {
-  return <div>AfyaField</div>;
+  return <Text>AfyaField</Text>;
 }
 
 export default App;
