@@ -7,8 +7,8 @@ signal returns. The device is the source of truth; the network is reconciliation
 > Portfolio project, built in public, phase by phase. Synthetic data only — not for real
 > patient records.
 
-**Status:** scaffolding (Phase 0). This repo is being built from scratch; see
-`docs/PHASES.md` for the roadmap and `docs/STATE.md` for exactly where it is now.
+**Status:** scaffolding (Phase 0). This repo is being built from scratch, one reviewable
+step at a time.
 
 **Live demo:** _coming in Phase 1_ · **Demo video:** _coming in Phase 5_
 
@@ -22,16 +22,8 @@ last-write-wins with a conflict flag.
 
 ## Intended stack
 
-React 19 · Vite · TypeScript · Ant Design · Dexie (IndexedDB) · PWA · Node 20 · Express ·
+React 19 · Vite · TypeScript · Mantine · Dexie (IndexedDB) · PWA · Node 20 · Express ·
 Prisma · PostgreSQL · Zod · deployed on GCP (Cloud Run, Cloud SQL, Firebase Hosting).
-
-## Docs
-
-- `docs/PRD.md` — what's in and out of scope (the contract)
-- `docs/PHASES.md` — the phased roadmap
-- `docs/STATE.md` — where the build is right now
-- `docs/DECISIONS.md` — why the key choices were made
-- `docs/deployment-gcp.md` — deployment constraints
 
 _Run instructions, architecture diagram and the live link land here as the build
 progresses._
