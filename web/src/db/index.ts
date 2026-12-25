@@ -1,12 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { Household, Client, Visit, EntityType, EntityPayload } from '@afyafield/shared';
 
-/**
- * One outbox row per pending sync op. Shape follows the offline-sync skill's
- * invariants: a client-generated opId the server dedupes on, the entity payload
- * being synced, and retry bookkeeping. No read/write logic lives here yet —
- * that's Phase 2 (offline-first for real).
- */
+
 export interface OutboxOp {
   opId: string;
   entityType: EntityType;
@@ -26,8 +21,6 @@ class AfyaFieldDb extends Dexie {
   constructor() {
     super('afyafield');
 
-    // Schema-only for now: index the fields we'll query/sync on. Record
-    // shapes come from @afyafield/shared — never redefined here.
     this.version(1).stores({
       households: 'id, chwId, updatedAt, deleted',
       clients: 'id, householdId, updatedAt, deleted',
