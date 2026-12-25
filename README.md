@@ -25,5 +25,25 @@ last-write-wins with a conflict flag.
 React 19 · Vite · TypeScript · Mantine · Dexie (IndexedDB) · PWA · Node 20 · Express ·
 Prisma · PostgreSQL · Zod · deployed on GCP (Cloud Run, Cloud SQL, Firebase Hosting).
 
-_Run instructions, architecture diagram and the live link land here as the build
-progresses._
+## Running it locally
+
+A pnpm workspace with three packages: `web` (the PWA), `api` (the server), `shared` (the
+Zod schemas + types both apps import — never redefined in either).
+
+```bash
+corepack enable && corepack prepare pnpm@9.15.0 --activate   # one-time, if pnpm isn't installed
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` runs `api` and `web` together. The api currently needs no database (Phase 0 —
+no Prisma migration has run yet); `web` serves at Vite's default dev URL. `api/health`
+responds `{"status":"ok"}` once the server is up.
+
+```bash
+pnpm typecheck   # type-check every package
+pnpm test        # run all tests
+pnpm build       # build every package
+```
+
+_Architecture diagram and the live link land here as the build progresses._
