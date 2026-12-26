@@ -1,0 +1,16 @@
+# Local dev database only. Credentials here are dev-only, never used in production.
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: afyafield
+      POSTGRES_PASSWORD: afyafield
+      POSTGRES_DB: afyafield
+    ports:
+      - "5432:5432"
+    volumes:
+      - afyafield_pgdata:/var/lib/postgresql/data
+
+volumes:
+  afyafield_pgdata:
