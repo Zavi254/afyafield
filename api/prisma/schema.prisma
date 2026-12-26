@@ -44,6 +44,21 @@ model Chw {
   createdAt    DateTime @default(now())
 
   households Household[]
+  devices    Device[]
+}
+
+model Device {
+  id           String    @id @default(uuid())
+  chwId        String
+  chw          Chw       @relation(fields: [chwId], references: [id])
+  // Client-generated identifier (e.g. installation UUID) distinct from the
+  // Prisma id, so a device can be recognized across a token refresh/reinstall.
+  deviceId     String    @unique
+  label        String?
+  registeredAt DateTime  @default(now())
+  lastSeenAt   DateTime?
+
+  @@index([chwId])
 }
 
 model Household {
@@ -113,7 +128,7 @@ model Visit {
 }
 
 model ProcessedOp {
-  opId        String   @id @default(uuid())
+  opId        String   @id
   chwId       String
   status      OpStatus
   serverSeq   Int      @default(autoincrement())
