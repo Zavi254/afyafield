@@ -28,6 +28,7 @@ coverage/
 
 # PWA / Vite
 dist-ssr/
+dev-dist/
 *.local
 
 # Prisma
