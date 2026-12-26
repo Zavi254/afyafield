@@ -4,6 +4,10 @@ import { loginRequestSchema } from "@afyafield/shared";
 import { prisma } from "../db.js";
 import { signChwToken } from "../lib/jwt.js";
 
+// Verified against when no Chw matches, so a nonexistent email takes the same
+// argon2 cost as a wrong password and doesn't leak via response timing.
+const DUMMY_HASH = await argon2.hash("not-a-real-password");
+
 export async function login(req: Request, res: Response): Promise<void> {
   const parsed = loginRequestSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -15,7 +19,7 @@ export async function login(req: Request, res: Response): Promise<void> {
 
   const chw = await prisma.chw.findUnique({ where: { email } });
 
-  const passwordValid = chw ? await argon2.verify(chw.passwordHash, password) : false;
+  const passwordValid = await argon2.verify(chw?.passwordHash ?? DUMMY_HASH, password);
   if (!chw || !passwordValid) {
     res.status(401).json({ error: "Invalid email or password" });
     return;
