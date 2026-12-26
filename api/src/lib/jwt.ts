@@ -18,3 +18,11 @@ export function signChwToken(chwId: string): string {
     expiresIn: "12h",
   });
 }
+
+export function verifyChwToken(token: string): ChwTokenPayload {
+  const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ["HS256"] });
+  if (typeof decoded !== "object" || decoded === null || typeof decoded.sub !== "string") {
+    throw new Error("Malformed token payload");
+  }
+  return { sub: decoded.sub };
+}
