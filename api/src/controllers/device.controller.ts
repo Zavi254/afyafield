@@ -15,27 +15,28 @@ export async function registerDevice(req: Request, res: Response): Promise<void>
     return;
   }
 
-  const { deviceId, label } = parsed.data;
-
-  const existing = await prisma.device.findUnique({ where: { deviceId } });
-  if (existing && existing.chwId !== chwId) {
-    // deviceId is globally unique, not per-CHW, so a plain upsert could let
-    // one CHW silently take over another CHW's device row. Treat it as a
-    // conflict instead of leaking or mutating another CHW's data.
-    res.status(409).json({ error: "Device is already registered to a different account" });
-    return;
-  }
+  const { installId, label } = parsed.data;
 
   const device = await prisma.device.upsert({
-    where: { deviceId },
-    create: { deviceId, label, chwId },
+    where: { installId },
+    create: { installId },
+    update: {},
+  });
+
+  const session = await prisma.deviceSession.upsert({
+    where: { deviceId_chwId: { deviceId: device.id, chwId } },
+    create: { deviceId: device.id, chwId, label },
     update: { label, lastSeenAt: new Date() },
   });
 
   res.status(200).json({
-    id: device.id,
-    deviceId: device.deviceId,
-    label: device.label,
-    registeredAt: device.registeredAt,
+    device: { id: device.id, installId: device.installId },
+    session: {
+      id: session.id,
+      chwId: session.chwId,
+      label: session.label,
+      registeredAt: session.registeredAt,
+      lastSeenAt: session.lastSeenAt,
+    },
   });
 }

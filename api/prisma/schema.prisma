@@ -43,21 +43,31 @@ model Chw {
   passwordHash String
   createdAt    DateTime @default(now())
 
-  households Household[]
-  devices    Device[]
+  households     Household[]
+  deviceSessions DeviceSession[]
 }
 
 model Device {
-  id           String    @id @default(uuid())
-  chwId        String
-  chw          Chw       @relation(fields: [chwId], references: [id])
+  id        String   @id @default(uuid())
   // Client-generated identifier (e.g. installation UUID) distinct from the
   // Prisma id, so a device can be recognized across a token refresh/reinstall.
-  deviceId     String    @unique
+  installId String   @unique
+  createdAt DateTime @default(now())
+
+  sessions DeviceSession[]
+}
+
+model DeviceSession {
+  id           String    @id @default(uuid())
+  deviceId     String
+  device       Device    @relation(fields: [deviceId], references: [id])
+  chwId        String
+  chw          Chw       @relation(fields: [chwId], references: [id])
   label        String?
   registeredAt DateTime  @default(now())
   lastSeenAt   DateTime?
 
+  @@unique([deviceId, chwId])
   @@index([chwId])
 }
 
@@ -71,7 +81,7 @@ model Household {
   serverSeq Int @default(autoincrement())
 
   chwId    String
-  chw      Chw    @relation(fields: [chwId], references: [id])
+  chw      Chw     @relation(fields: [chwId], references: [id])
   headName String
   village  String
   notes    String?
