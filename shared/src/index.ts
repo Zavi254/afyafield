@@ -1,4 +1,5 @@
 export * from "./schemas/syncable";
+export * from "./schemas/auth";
 export * from "./schemas/household";
 export * from "./schemas/client";
 export * from "./schemas/visit";
