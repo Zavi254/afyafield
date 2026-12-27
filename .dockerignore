@@ -1,0 +1,33 @@
+# Applies to any `docker build` run with the repo root as context.
+node_modules/
+**/node_modules/
+
+dist/
+**/dist/
+build/
+**/build/
+
+.env
+.env.*
+**/.env
+**/.env.*
+
+.git/
+.github/
+
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+coverage/
+.vscode/
+.idea/
+.DS_Store
+
+# Internal planning docs — not needed inside the image, and excluded from git too.
+docs/
+CLAUDE.md
+.claude/
+
+# Web app isn't part of the api image.
+web/
