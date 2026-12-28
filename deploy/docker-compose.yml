@@ -1,0 +1,54 @@
+# Production compose file for the DigitalOcean Droplet. NOT the local dev compose
+# file at the repo root (that one stays dev-only, with dev credentials baked in).
+#
+# Invoke from anywhere — build.context below is resolved relative to this file's
+# own directory (`..`, i.e. the repo root), not the caller's cwd:
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+#
+# Secrets (POSTGRES_PASSWORD, JWT_SECRET, DATABASE_URL) come only from deploy/.env
+# on the Droplet, which is untracked by git. See deploy/.env.example for the shape.
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - afyafield_prod_pgdata:/var/lib/postgresql/data
+    # No ports published to the host — only `api`, on the same Docker network,
+    # needs to reach Postgres, and it does so via the service name `db:5432`.
+
+  api:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: 4000
+    depends_on:
+      - db
+    # No ports published to the host either — only Caddy is reachable from
+    # outside; it reverse-proxies to `api:4000` over the internal network.
+
+  caddy:
+    image: caddy:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443" # unused until a domain exists; harmless to publish now.
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  afyafield_prod_pgdata:
+  caddy_data:
+  caddy_config:

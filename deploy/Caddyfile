@@ -1,0 +1,13 @@
+# No domain yet — Caddy serves plain HTTP on :80 against the bare Droplet IP.
+# `:80` (no hostname) deliberately does NOT trigger Caddy's automatic HTTPS,
+# since Let's Encrypt can't issue a certificate for a bare IP anyway.
+# Confirmed against Caddy's own docs (caddyserver.com/docs/caddyfile/concepts#addresses):
+# automatic HTTPS only activates when the site address contains a hostname.
+#
+# When a domain is available later: replace `:80` below with the domain name
+# (e.g. `api.example.com { reverse_proxy api:4000 }`) and Caddy will automatically
+# obtain and renew a Let's Encrypt TLS cert — no other config changes needed.
+
+:80 {
+	reverse_proxy api:4000
+}

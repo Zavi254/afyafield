@@ -34,3 +34,6 @@ dev-dist/
 # Prisma
 api/prisma/*.db
 api/prisma/migrations/dev/
+
+# Production deploy secrets — never commit real values (deploy/.env.example is the template).
+deploy/.env
