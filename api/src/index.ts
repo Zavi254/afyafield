@@ -1,4 +1,5 @@
 import "dotenv/config";
+import cors from "cors";
 import express, { type ErrorRequestHandler } from "express";
 import { authRouter } from "./routes/auth.routes.js";
 import { deviceRouter } from "./routes/device.routes.js";
@@ -14,6 +15,19 @@ const handleJsonParseError: ErrorRequestHandler = (err, _req, res, next) => {
   next(err);
 };
 app.use(handleJsonParseError);
+
+const corsOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: corsOrigins,
+    methods: ["GET", "POST"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });

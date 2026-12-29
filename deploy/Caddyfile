@@ -1,13 +1,16 @@
-# No domain yet — Caddy serves plain HTTP on :80 against the bare Droplet IP.
-# `:80` (no hostname) deliberately does NOT trigger Caddy's automatic HTTPS,
-# since Let's Encrypt can't issue a certificate for a bare IP anyway.
-# Confirmed against Caddy's own docs (caddyserver.com/docs/caddyfile/concepts#addresses):
-# automatic HTTPS only activates when the site address contains a hostname.
+# No paid domain — using sslip.io, a free service that resolves
+# <ip-with-dashes>.sslip.io to the IP it names, with no signup and no DNS to manage.
+# That gives Caddy a real hostname to issue a Let's Encrypt cert against, so the API
+# gets genuine end-to-end HTTPS without paying for a domain (see ADR-0010).
 #
-# When a domain is available later: replace `:80` below with the domain name
-# (e.g. `api.example.com { reverse_proxy api:4000 }`) and Caddy will automatically
-# obtain and renew a Let's Encrypt TLS cert — no other config changes needed.
+# The hostname itself encodes the Droplet's public IP, so it's deliberately kept out
+# of this committed file — it comes from $SITE_ADDRESS, set in the untracked
+# deploy/.env on the Droplet (see deploy/.env.example). Caddy substitutes env vars
+# natively in the Caddyfile, no extra tooling needed.
+#
+# If a real domain is bought later: just change SITE_ADDRESS in deploy/.env to it —
+# Caddy's automatic HTTPS handles the rest, no config file changes needed.
 
-:80 {
+{$SITE_ADDRESS} {
 	reverse_proxy api:4000
 }
