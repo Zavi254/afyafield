@@ -1,5 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
-import { AppLayout } from './layout/AppLayout';
+import { ProtectedLayout } from './features/session/ProtectedLayout';
 import type { RouteHandle } from './layout/routeHandle';
 
 const comingSoon = () => import('./pages/ComingSoonPage');
@@ -12,18 +12,12 @@ const backToList = { backTo: '/', backLabel: 'Back to households' } as const;
 const backToHousehold = { backTo: '/households/:id', backLabel: 'Back to household' } as const;
 
 const devRoutes: RouteObject[] = import.meta.env.DEV
-  ? [
-      {
-        path: 'dev',
-        lazy: () => import('./dev/DevPage'),
-        handle: { header: 'detail', title: 'Dev tools', step: '7a', ...backToList },
-      },
-    ]
+  ? [{ path: 'dev', lazy: () => import('./dev/DevPage') }]
   : [];
 
 export const router = createBrowserRouter([
   {
-    element: <AppLayout />,
+    element: <ProtectedLayout />,
     children: [
       placeholder('/', { header: 'home', title: 'Households', step: '8' }),
       placeholder('households/new', {
@@ -68,12 +62,8 @@ export const router = createBrowserRouter([
         step: '10',
         ...backToList,
       }),
-      ...devRoutes,
     ],
   },
-  {
-    path: 'login',
-    lazy: comingSoon,
-    handle: { header: 'form', title: 'Sign in', step: '7b' } satisfies RouteHandle,
-  },
+  { path: 'login', lazy: () => import('./features/login/LoginRoute') },
+  ...devRoutes,
 ]);

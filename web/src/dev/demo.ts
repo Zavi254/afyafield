@@ -1,6 +1,5 @@
-import { db } from '../db';
-import { setMeta } from '../db/meta';
 import { repoFor } from '../db/repo';
+import { signIn } from '../session/session';
 
 // Synthetic identities for manual verification only. Never real people.
 export const DEMO_CHWS = {
@@ -17,10 +16,7 @@ const DEMO_HOUSEHOLDS = [
 
 export async function activateDemoChw(which: DemoChw): Promise<void> {
   const { chwId, email } = DEMO_CHWS[which];
-  await db.transaction('rw', db.meta, async () => {
-    await setMeta('session', { chwId, email, token: 'dev-only-not-a-real-token', tokenExp: null });
-    await setMeta('activeChwId', chwId);
-  });
+  await signIn({ token: 'dev-only-not-a-real-token', chw: { id: chwId, email } });
 }
 
 export async function seedDemoHouseholds(which: DemoChw): Promise<void> {

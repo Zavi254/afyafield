@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getMeta } from '../db/meta';
 import type { Session } from '../db/types';
+import { getActiveChwId } from '../session/session';
 
-// undefined = still reading, null = nobody signed in.
 export function useActiveChwId(): string | null | undefined {
-  return useLiveQuery(async () => (await getMeta('activeChwId')) ?? null, []);
+  return useLiveQuery(getActiveChwId, []);
 }
 
 export function useActiveSession(): Session | null | undefined {

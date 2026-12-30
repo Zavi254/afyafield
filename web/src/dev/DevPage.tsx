@@ -1,5 +1,6 @@
 import { Group, Stack, Text, Title } from '@mantine/core';
 import { useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 import { ActionCard } from '../components/ActionCard';
 import { Banner } from '../components/Banner';
 import { InteractiveCard } from '../components/InteractiveCard';
@@ -12,6 +13,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { LogoutDialog } from '../features/session/LogoutDialog';
 import { SyncStatusSheet } from '../features/sync/SyncStatusSheet';
 import { useActiveChwId } from '../hooks/useSession';
+import { signOut } from '../session/session';
 import { activateDemoChw, addDemoHousehold, seedDemoHouseholds, type DemoChw } from './demo';
 
 interface PreviewState {
@@ -30,16 +32,23 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function Component() {
   const activeChwId = useActiveChwId();
+  const navigate = useNavigate();
   const [query, setQuery] = useState('mary');
   const [sheet, setSheet] = useState<PreviewState | null>(null);
   const [logout, setLogout] = useState<PreviewState | null>(null);
 
   return (
-    <Stack gap="xl">
+    <Stack gap="xl" maw={448} mx="auto" p="xl">
       <Title order={1}>Dev tools</Title>
       <Text c="dimmed" size="sm">
         Development only. Synthetic data. Active CHW: {activeChwId ?? 'none'}
       </Text>
+      <Group grow>
+        <SecondaryButton onClick={() => void navigate('/')}>Open app</SecondaryButton>
+        <SecondaryButton tone="subtle" onClick={() => void signOut()}>
+          Sign out
+        </SecondaryButton>
+      </Group>
 
       <Section title="Demo data">
         {(['a', 'b'] satisfies DemoChw[]).map((which) => (
