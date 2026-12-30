@@ -23,7 +23,7 @@ import {
   type VisitCreate,
   type VisitUpdate,
 } from './inputs';
-import { getMeta } from './meta';
+import { getMeta, setMeta } from './meta';
 
 export { OwnershipError, ValidationError } from './errors';
 
@@ -39,10 +39,34 @@ function validate<T>(schema: Parser<T>, input: unknown): T {
   return result.data;
 }
 
-function makeOp(chwId: string, entity: EntityPayload, baseVersion: number, now: string): OutboxOp {
+// Call only inside the write transaction: the rw lock on `meta` makes read+increment race-free,
+// and a rollback undoes the increment with the rest of the write.
+async function nextSeq(): Promise<number> {
+  const seq = ((await getMeta('outboxSeq')) ?? 0) + 1;
+  await setMeta('outboxSeq', seq);
+  return seq;
+}
+
+async function appendOp(
+  chwId: string,
+  entity: EntityPayload,
+  baseVersion: number,
+  now: string,
+): Promise<void> {
+  await db.outbox.add(makeOp(chwId, entity, baseVersion, now, await nextSeq()));
+}
+
+function makeOp(
+  chwId: string,
+  entity: EntityPayload,
+  baseVersion: number,
+  now: string,
+  seq: number,
+): OutboxOp {
   return {
     opId: crypto.randomUUID(),
     chwId,
+    seq,
     entityType: entity.entityType,
     entity,
     baseVersion,
@@ -57,6 +81,17 @@ function payload(entityType: EntityPayload['entityType'], data: unknown): Entity
   return entityPayloadSchema.parse({ entityType, data });
 }
 
+// A patch with no defined-or-explicitly-undefined keys changes nothing: no record write, no op.
+// {notes: undefined} has the key, so it is NOT empty (it means "clear notes").
+function isEmptyPatch(data: object): boolean {
+  return Object.keys(data).length === 0;
+}
+
+// Never let updatedAt move backwards, even if the device clock did. Compared as instants.
+function monotonicUpdatedAt(previous: string, now: string): string {
+  return Date.parse(previous) > Date.parse(now) ? previous : now;
+}
+
 function owned<T extends { chwId: string; deleted: boolean }>(
   row: T | undefined,
   chwId: string,
@@ -69,6 +104,8 @@ function owned<T extends { chwId: string; deleted: boolean }>(
 function visibleTo<T extends { chwId: string; deleted: boolean }>(row: T | undefined, chwId: string) {
   return row && !row.deleted && row.chwId === chwId ? row : undefined;
 }
+
+const WRITE_TABLES = [db.households, db.clients, db.visits, db.outbox, db.meta];
 
 export function repoFor(chwId: string) {
   if (!chwId) throw new OwnershipError('A non-empty chwId');
@@ -87,9 +124,9 @@ export function repoFor(chwId: string) {
         updatedAt: now,
         deleted: false,
       });
-      await db.transaction('rw', db.households, db.clients, db.visits, db.outbox, async () => {
+      await db.transaction('rw', WRITE_TABLES, async () => {
         await db.households.add(record);
-        await db.outbox.add(makeOp(chwId, payload('household', record), 0, now));
+        await appendOp(chwId, payload('household', record), 0, now);
       });
       return record;
     },
@@ -97,11 +134,13 @@ export function repoFor(chwId: string) {
     async updateHousehold(id: string, patch: HouseholdUpdate): Promise<Household> {
       const data = validate(householdUpdateSchema, patch);
       const now = new Date().toISOString();
-      return db.transaction('rw', db.households, db.clients, db.visits, db.outbox, async () => {
+      return db.transaction('rw', WRITE_TABLES, async () => {
         const existing = owned(await db.households.get(id), chwId, 'Household');
-        const next = householdSchema.parse({ ...existing, ...data, updatedAt: now });
+        if (isEmptyPatch(data)) return existing;
+        const updatedAt = monotonicUpdatedAt(existing.updatedAt, now);
+        const next = validate(householdSchema, { ...existing, ...data, updatedAt });
         await db.households.put(next);
-        await db.outbox.add(makeOp(chwId, payload('household', next), existing.version, now));
+        await appendOp(chwId, payload('household', next), existing.version, now);
         return next;
       });
     },
@@ -119,10 +158,10 @@ export function repoFor(chwId: string) {
         }),
         chwId,
       };
-      await db.transaction('rw', db.households, db.clients, db.visits, db.outbox, async () => {
+      await db.transaction('rw', WRITE_TABLES, async () => {
         owned(await db.households.get(record.householdId), chwId, 'Household');
         await db.clients.add(record);
-        await db.outbox.add(makeOp(chwId, payload('client', record), 0, now));
+        await appendOp(chwId, payload('client', record), 0, now);
       });
       return record;
     },
@@ -130,14 +169,16 @@ export function repoFor(chwId: string) {
     async updateClient(id: string, patch: ClientUpdate): Promise<LocalClient> {
       const data = validate(clientUpdateSchema, patch);
       const now = new Date().toISOString();
-      return db.transaction('rw', db.households, db.clients, db.visits, db.outbox, async () => {
+      return db.transaction('rw', WRITE_TABLES, async () => {
         const existing = owned(await db.clients.get(id), chwId, 'Client');
+        if (isEmptyPatch(data)) return existing;
+        const updatedAt = monotonicUpdatedAt(existing.updatedAt, now);
         const next: LocalClient = {
-          ...clientSchema.parse({ ...existing, ...data, updatedAt: now }),
+          ...validate(clientSchema, { ...existing, ...data, updatedAt }),
           chwId,
         };
         await db.clients.put(next);
-        await db.outbox.add(makeOp(chwId, payload('client', next), existing.version, now));
+        await appendOp(chwId, payload('client', next), existing.version, now);
         return next;
       });
     },
@@ -155,10 +196,10 @@ export function repoFor(chwId: string) {
         }),
         chwId,
       };
-      await db.transaction('rw', db.households, db.clients, db.visits, db.outbox, async () => {
+      await db.transaction('rw', WRITE_TABLES, async () => {
         owned(await db.clients.get(record.clientId), chwId, 'Client');
         await db.visits.add(record);
-        await db.outbox.add(makeOp(chwId, payload('visit', record), 0, now));
+        await appendOp(chwId, payload('visit', record), 0, now);
       });
       return record;
     },
@@ -166,14 +207,16 @@ export function repoFor(chwId: string) {
     async updateVisit(id: string, patch: VisitUpdate): Promise<LocalVisit> {
       const data = validate(visitUpdateSchema, patch);
       const now = new Date().toISOString();
-      return db.transaction('rw', db.households, db.clients, db.visits, db.outbox, async () => {
+      return db.transaction('rw', WRITE_TABLES, async () => {
         const existing = owned(await db.visits.get(id), chwId, 'Visit');
+        if (isEmptyPatch(data)) return existing;
+        const updatedAt = monotonicUpdatedAt(existing.updatedAt, now);
         const next: LocalVisit = {
-          ...visitSchema.parse({ ...existing, ...data, updatedAt: now }),
+          ...validate(visitSchema, { ...existing, ...data, updatedAt }),
           chwId,
         };
         await db.visits.put(next);
-        await db.outbox.add(makeOp(chwId, payload('visit', next), existing.version, now));
+        await appendOp(chwId, payload('visit', next), existing.version, now);
         return next;
       });
     },

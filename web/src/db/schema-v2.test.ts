@@ -30,10 +30,11 @@ const visit = {
   dangerSigns: ['none' as const],
 }
 
-function op(opId: string, chwId: string, createdAt: string): OutboxOp {
+function op(opId: string, chwId: string, createdAt: string, seq = 0): OutboxOp {
   return {
     opId,
     chwId,
+    seq,
     entityType: 'household',
     entity: { entityType: 'household', data: household },
     baseVersion: 0,
@@ -43,7 +44,7 @@ function op(opId: string, chwId: string, createdAt: string): OutboxOp {
   }
 }
 
-describe('v1 -> v2 upgrade', () => {
+describe('v1 -> v3 upgrade', () => {
   let n = 0
   let name: string
   let upgraded: AfyaFieldDb | undefined
@@ -70,7 +71,7 @@ describe('v1 -> v2 upgrade', () => {
     await v1.table('clients').bulkPut([client, { ...client, id: 'orphan-client', householdId: 'missing' }])
     await v1.table('visits').bulkPut([visit, { ...visit, id: 'orphan-visit', clientId: 'orphan-client' }])
     // v1 outbox rows have no chwId.
-    const { chwId: _noChwInV1, ...v1Op } = op('op-1', A, '2026-12-30T08:00:01.000Z')
+    const { chwId: _noChwInV1, seq: _noSeqInV1, ...v1Op } = op('op-1', A, '2026-12-30T08:00:01.000Z')
     await v1.table('outbox').put({ ...v1Op, entityType: 'client', entity: { entityType: 'client', data: client } })
     v1.close()
   }
@@ -84,18 +85,84 @@ describe('v1 -> v2 upgrade', () => {
     expect(await upgraded.clients.get(CL)).toEqual({ ...client, chwId: A })
     expect(await upgraded.visits.get(VI)).toEqual({ ...visit, chwId: A })
     expect((await upgraded.outbox.get('op-1'))?.chwId).toBe(A)
+    expect((await upgraded.outbox.get('op-1'))?.seq).toBe(1)
 
     // Unattributable rows are kept but quarantined, not deleted.
     expect((await upgraded.clients.get('orphan-client'))?.chwId).toBe(UNASSIGNED_CHW)
     expect((await upgraded.visits.get('orphan-visit'))?.chwId).toBe(UNASSIGNED_CHW)
 
     expect(await upgraded.photos.count()).toBe(0)
-    expect(await upgraded.meta.count()).toBe(0)
+    expect(await upgraded.meta.count()).toBe(1)
+    expect(await getMetaFrom(upgraded, 'outboxSeq')).toBe(1)
     expect(await upgraded.outboxFor(A).count()).toBe(1)
   })
 })
 
-describe('v2 db', () => {
+async function getMetaFrom(d: AfyaFieldDb, key: 'outboxSeq') {
+  return (await d.meta.get(key))?.value
+}
+
+describe('v2 -> v3 upgrade', () => {
+  const name = 'legacy-v2-to-v3'
+  let upgraded: AfyaFieldDb | undefined
+
+  afterEach(async () => {
+    upgraded?.close()
+    upgraded = undefined
+    await Dexie.delete(name)
+  })
+
+  async function seedV2(rows: Array<Omit<OutboxOp, 'seq'>>) {
+    const v2 = new Dexie(name)
+    v2.version(1).stores({
+      households: 'id, chwId, updatedAt, deleted',
+      clients: 'id, householdId, updatedAt, deleted',
+      visits: 'id, clientId, updatedAt, deleted',
+      outbox: 'opId, entityType, createdAt, nextAttemptAt',
+    })
+    v2.version(2).stores({
+      clients: 'id, chwId, householdId, updatedAt, deleted',
+      visits: 'id, chwId, clientId, updatedAt, deleted',
+      outbox: 'opId, entityType, nextAttemptAt, [chwId+createdAt]',
+      photos: 'id, visitId',
+      meta: 'key',
+    })
+    await v2.table('outbox').bulkPut(rows)
+    v2.close()
+  }
+
+  const noSeq = (opId: string, chwId: string, createdAt: string) => {
+    const { seq: _seq, ...rest } = op(opId, chwId, createdAt)
+    return rest
+  }
+
+  it('backfills seq by createdAt then opId, keeps rows, and seeds the counter', async () => {
+    await seedV2([
+      noSeq('c', A, '2026-12-30T08:00:02.000Z'),
+      noSeq('b', B, '2026-12-30T08:00:01.000Z'),
+      noSeq('z', A, '2026-12-30T08:00:00.000Z'),
+      noSeq('a', A, '2026-12-30T08:00:01.000Z'),
+    ])
+    upgraded = new AfyaFieldDb(name)
+    await upgraded.open()
+
+    const bySeq = (await upgraded.outbox.toArray()).sort((x, y) => x.seq - y.seq)
+    expect(bySeq.map((o) => [o.opId, o.seq])).toEqual([['z', 1], ['a', 2], ['b', 3], ['c', 4]])
+    expect((await upgraded.outboxFor(A).toArray()).map((o) => o.opId)).toEqual(['z', 'a', 'c'])
+    expect(await upgraded.outboxFor(B).count()).toBe(1)
+    expect(await getMetaFrom(upgraded, 'outboxSeq')).toBe(4)
+  })
+
+  it('upgrades an empty outbox without writing a counter', async () => {
+    await seedV2([])
+    upgraded = new AfyaFieldDb(name)
+    await upgraded.open()
+    expect(await upgraded.outbox.count()).toBe(0)
+    expect(await upgraded.meta.count()).toBe(0)
+  })
+})
+
+describe('v3 db', () => {
   beforeEach(async () => {
     await db.delete()
     await db.open()
@@ -104,11 +171,11 @@ describe('v2 db', () => {
     db.close()
   })
 
-  it("returns only one CHW's ops, oldest first, and counts them", async () => {
+  it("returns only one CHW's ops, by seq (not the clock), and counts them", async () => {
     await db.outbox.bulkPut([
-      op('a-late', A, '2026-12-30T10:00:00.000Z'),
-      op('b-1', B, '2026-12-30T09:00:00.000Z'),
-      op('a-early', A, '2026-12-30T08:00:00.000Z'),
+      op('a-late', A, '2026-12-30T08:00:00.000Z', 3),
+      op('b-1', B, '2026-12-30T09:00:00.000Z', 2),
+      op('a-early', A, '2026-12-30T10:00:00.000Z', 1),
     ])
 
     expect((await db.outboxFor(A).toArray()).map((o) => o.opId)).toEqual(['a-early', 'a-late'])

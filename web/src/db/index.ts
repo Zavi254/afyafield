@@ -63,12 +63,29 @@ export class AfyaFieldDb extends Dexie {
                 : chwByClient.get(data.clientId)) ?? UNASSIGNED_CHW;
         });
       });
+
+    this.version(3)
+      .stores({
+        outbox: 'opId, entityType, nextAttemptAt, [chwId+seq]',
+      })
+      .upgrade(async (tx) => {
+        const outbox = tx.table<OutboxOp>('outbox');
+        const ops = await outbox.toArray();
+        const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+        ops.sort((a, b) => cmp(a.createdAt, b.createdAt) || cmp(a.opId, b.opId));
+        let seq = 0;
+        for (const op of ops) {
+          seq += 1;
+          await outbox.update(op.opId, { seq });
+        }
+        if (seq > 0) await tx.table<MetaRow>('meta').put({ key: 'outboxSeq', value: seq });
+      });
   }
 
-  // One CHW's ops, oldest first, via the [chwId+createdAt] index.
+  // One CHW's ops, oldest first (insertion order, never the clock), via the [chwId+seq] index.
   outboxFor(chwId: string) {
     return this.outbox
-      .where('[chwId+createdAt]')
+      .where('[chwId+seq]')
       .between([chwId, Dexie.minKey], [chwId, Dexie.maxKey]);
   }
 }

@@ -10,6 +10,7 @@ export interface OutboxOp {
   chwId: string;
   entityType: EntityType;
   entity: EntityPayload;
+  seq: number;
   baseVersion: number;
   createdAt: string;
   attempts: number;
@@ -36,6 +37,7 @@ export interface MetaValues {
   activeChwId: string;
   session: Session;
   lastSyncAt: string;
+  outboxSeq: number;
 }
 export type MetaKey = keyof MetaValues;
 
