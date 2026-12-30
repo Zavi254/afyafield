@@ -1,0 +1,79 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: calc(64px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 20px 0;
+  border-bottom: 1px solid var(--af-outline-variant);
+  background: var(--af-surface);
+}
+
+.wordmark {
+  flex-shrink: 0;
+  font-family: var(--af-font-headline);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--af-on-surface);
+  text-decoration: none;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding-inline: 4px;
+  border-radius: 9999px;
+}
+
+.back {
+  margin-inline-start: -8px;
+  color: var(--af-on-surface);
+}
+
+.avatarButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background: var(--af-primary-container);
+  color: var(--af-on-primary-container);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.formTitle {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--af-font-headline);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: -0.25px;
+}
+
+.formStart {
+  justify-content: flex-start;
+  gap: 12px;
+}

@@ -1,0 +1,19 @@
+.input {
+  padding-inline-start: 48px;
+  padding-inline-end: 56px;
+  border-color: var(--af-outline-variant);
+  background: var(--af-surface);
+}
+
+.input:focus {
+  border-color: var(--af-primary);
+  box-shadow: 0 0 0 1px var(--af-primary);
+}
+
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.section {
+  color: var(--af-on-surface-variant);
+}

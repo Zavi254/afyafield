@@ -1,18 +1,28 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { MantineProvider, createTheme } from '@mantine/core'
-import '@mantine/core/styles.css'
-import './index.css'
-import App from './App.tsx'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MantineProvider } from '@mantine/core';
+import { RouterProvider } from 'react-router';
+import '@mantine/core/styles.css';
+import './theme/fonts';
+import './theme/global.css';
+import { ensureInstallId } from './db/installId';
+import { router } from './routes';
+import { cssVariablesResolver, theme } from './theme/theme';
 
-const theme = createTheme({
-  primaryColor: 'blue',
-})
+void ensureInstallId();
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root');
+if (!root) throw new Error('Missing #root element');
+
+createRoot(root).render(
   <StrictMode>
-    <MantineProvider theme={theme} defaultColorScheme="light">
-      <App />
+    <MantineProvider
+      theme={theme}
+      cssVariablesResolver={cssVariablesResolver}
+      defaultColorScheme="light"
+      forceColorScheme="light"
+    >
+      <RouterProvider router={router} />
     </MantineProvider>
   </StrictMode>,
-)
+);

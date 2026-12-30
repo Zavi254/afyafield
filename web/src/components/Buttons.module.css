@@ -1,0 +1,27 @@
+.secondary {
+  border-color: var(--af-outline);
+  background: var(--af-surface);
+  color: var(--af-on-surface);
+}
+
+.secondary:hover {
+  background: var(--af-surface-low);
+}
+
+.subtle {
+  border-color: var(--af-outline-variant);
+}
+
+.destructive {
+  border-color: var(--af-error);
+  background: var(--af-surface);
+  color: var(--af-error);
+}
+
+.destructive:hover {
+  background: color-mix(in srgb, var(--af-error-container) 30%, transparent);
+}
+
+.destructive:focus-visible {
+  outline-color: var(--af-error);
+}

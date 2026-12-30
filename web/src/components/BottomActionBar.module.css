@@ -1,0 +1,18 @@
+.bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  border-top: 1px solid var(--af-outline-variant);
+  background: var(--af-surface);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.inner {
+  max-width: 448px;
+  margin-inline: auto;
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

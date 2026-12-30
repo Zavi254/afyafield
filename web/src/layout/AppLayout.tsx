@@ -1,0 +1,71 @@
+import { VisuallyHidden } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { generatePath, Outlet, useMatches } from 'react-router';
+import { LogoutDialog } from '../features/session/LogoutDialog';
+import { SyncStatusSheet } from '../features/sync/SyncStatusSheet';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { usePendingCount } from '../hooks/usePendingCount';
+import { useActiveChwId, useActiveSession, useLastSyncAt } from '../hooks/useSession';
+import { useStorageUsage } from '../hooks/useStorageUsage';
+import { recordsLabel } from '../lib/format';
+import { AppHeader } from './AppHeader';
+import classes from './AppLayout.module.css';
+import { isRouteHandle } from './routeHandle';
+
+interface AppLayoutProps {
+  onLogout?: () => void | Promise<void>;
+}
+
+export function AppLayout({ onLogout }: AppLayoutProps) {
+  const online = useOnlineStatus();
+  const chwId = useActiveChwId();
+  const session = useActiveSession();
+  const pendingCount = usePendingCount(chwId);
+  const lastSyncAt = useLastSyncAt();
+  const [syncOpen, sync] = useDisclosure(false);
+  const [logoutOpen, logout] = useDisclosure(false);
+  const storageUsedBytes = useStorageUsage(syncOpen);
+
+  const matches = useMatches();
+  const current = matches.at(-1);
+  const handle = isRouteHandle(current?.handle) ? current.handle : undefined;
+  const backTo = handle?.backTo ? generatePath(handle.backTo, current?.params) : undefined;
+
+  return (
+    <div className={classes.frame}>
+      <AppHeader
+        variant={handle?.header ?? 'home'}
+        title={handle?.title}
+        backTo={backTo}
+        backLabel={handle?.backLabel}
+        online={online}
+        pendingCount={pendingCount}
+        email={session?.email}
+        onOpenSync={sync.open}
+        onLogout={logout.open}
+      />
+      <VisuallyHidden aria-live="polite">{recordsLabel(pendingCount)} pending</VisuallyHidden>
+      <main className={classes.main}>
+        <Outlet />
+      </main>
+      <SyncStatusSheet
+        opened={syncOpen}
+        onClose={sync.close}
+        online={online}
+        pendingCount={pendingCount}
+        lastSyncAt={lastSyncAt}
+        storageUsedBytes={storageUsedBytes}
+      />
+      <LogoutDialog
+        opened={logoutOpen}
+        online={online}
+        pendingCount={pendingCount}
+        onStay={logout.close}
+        onConfirm={() => {
+          logout.close();
+          void onLogout?.();
+        }}
+      />
+    </div>
+  );
+}

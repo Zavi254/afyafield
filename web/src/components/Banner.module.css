@@ -1,0 +1,121 @@
+.root {
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+.wrapper {
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.icon {
+  margin: 2px 0 0;
+  width: auto;
+  height: auto;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.message {
+  font-size: 14px;
+  line-height: 20px;
+  color: inherit;
+  text-wrap: pretty;
+}
+
+.untitled .message {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.success {
+  padding: 12px 16px;
+  background: var(--af-location-saved-container);
+  border-color: var(--af-location-saved);
+  color: var(--af-on-location-saved-container);
+}
+
+.success .icon {
+  margin-top: 0;
+}
+
+.success .wrapper {
+  align-items: center;
+  gap: 8px;
+}
+
+.info {
+  background: var(--af-info-container);
+  border-color: var(--af-info-border);
+  color: var(--af-on-info-container);
+}
+
+.info .title,
+.error .title {
+  font-family: var(--af-font-headline);
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.error {
+  background: var(--af-error-container);
+  border-color: var(--af-error);
+  color: var(--af-on-error-container);
+}
+
+.errorSolid {
+  background: var(--af-error);
+  border-color: var(--af-error);
+  color: var(--af-on-error);
+}
+
+.errorSolid .title {
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.offline {
+  background: var(--af-status-offline);
+  border-color: var(--af-status-offline);
+  color: var(--af-on-primary);
+}
+
+.location,
+.warning {
+  padding: 12px;
+  color: var(--af-on-primary);
+}
+
+.location {
+  background: var(--af-location-saved);
+  border-color: var(--af-location-saved);
+}
+
+.warning {
+  background: var(--af-status-pending);
+  border-color: var(--af-status-pending);
+}
+
+.location.untitled .message,
+.warning.untitled .message {
+  font-size: 15px;
+  line-height: 22px;
+}

@@ -9,12 +9,16 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       devOptions: { enabled: true },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        navigateFallback: 'index.html',
+      },
       manifest: {
         name: 'AfyaField',
         short_name: 'AfyaField',
         description: 'Offline-first field-visit logger for community health workers.',
-        theme_color: '#863bff',
-        background_color: '#ffffff',
+        theme_color: '#FFFFFF',
+        background_color: '#F8F7FA',
         display: 'standalone',
         icons: [
           {

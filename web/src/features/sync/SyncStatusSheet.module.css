@@ -1,0 +1,98 @@
+.content {
+  --drawer-height: auto;
+  height: auto;
+  max-height: 90dvh;
+  overflow-y: auto;
+  max-width: 448px;
+  margin-inline: auto;
+  border: 1px solid var(--af-outline-variant);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--af-surface);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+}
+
+.handle {
+  width: 40px;
+  height: 4px;
+  margin-inline: auto;
+  border-radius: 9999px;
+  background: var(--af-outline-variant);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--af-font-headline);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: -0.25px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 12px;
+  border-top: 1px solid var(--af-outline-variant);
+}
+
+.row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.label {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.value {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--af-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.valueStrong {
+  font-family: var(--af-font-headline);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--af-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--af-on-surface-variant);
+}
+
+.storage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 4px;
+}

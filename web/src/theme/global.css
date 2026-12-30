@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--af-background);
+  color: var(--af-on-surface);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+/* Stitch sizes: inputs and primary buttons are 56px; Mantine's lg is 50px. */
+.mantine-Input-input[data-size='lg'] {
+  --input-height: 56px;
+}
+
+.mantine-Button-root[data-size='lg'] {
+  --button-height: 56px;
+}
+
+:where(button, a, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--af-primary);
+  outline-offset: 2px;
+}
+
