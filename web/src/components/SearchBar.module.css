@@ -5,7 +5,8 @@
   background: var(--af-surface);
 }
 
-.input:focus {
+.input:focus,
+.emphasized {
   border-color: var(--af-primary);
   box-shadow: 0 0 0 1px var(--af-primary);
 }

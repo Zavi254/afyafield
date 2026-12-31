@@ -7,12 +7,14 @@ interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  emphasized?: boolean;
 }
 
 export function SearchBar({
   value,
   onChange,
   placeholder = 'Search name or village',
+  emphasized = false,
 }: SearchBarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -44,7 +46,10 @@ export function SearchBar({
             </ActionIcon>
           ) : null
         }
-        classNames={{ input: classes.input, section: classes.section }}
+        classNames={{
+          input: emphasized ? `${classes.input} ${classes.emphasized}` : classes.input,
+          section: classes.section,
+        }}
       />
     </form>
   );

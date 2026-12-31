@@ -1,10 +1,9 @@
-import { Modal } from '@mantine/core';
 import { IconWifiOff } from '@tabler/icons-react';
+import { AppModal } from '../../components/AppModal';
 import { Banner } from '../../components/Banner';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { SecondaryButton } from '../../components/SecondaryButton';
 import { recordsLabel } from '../../lib/format';
-import { color } from '../../theme/tokens';
 import classes from './LogoutDialog.module.css';
 
 interface LogoutDialogProps {
@@ -17,23 +16,7 @@ interface LogoutDialogProps {
 
 export function LogoutDialog({ opened, online, pendingCount, onStay, onConfirm }: LogoutDialogProps) {
   return (
-    <Modal
-      opened={opened}
-      onClose={onStay}
-      title="Log out?"
-      centered
-      withCloseButton={false}
-      closeOnClickOutside={false}
-      radius="lg"
-      padding={0}
-      overlayProps={{ color: color.onSurface, backgroundOpacity: 0.6 }}
-      classNames={{
-        content: classes.content,
-        header: classes.header,
-        title: classes.title,
-        body: classes.body,
-      }}
-    >
+    <AppModal opened={opened} onClose={onStay} title="Log out?">
       {online ? (
         <>
           <p className={classes.text}>
@@ -65,6 +48,6 @@ export function LogoutDialog({ opened, online, pendingCount, onStay, onConfirm }
           {online ? 'Log out' : 'Log out anyway'}
         </SecondaryButton>
       </div>
-    </Modal>
+    </AppModal>
   );
 }

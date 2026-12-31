@@ -16,6 +16,14 @@ export function recordsLabel(count: number): string {
   return `${count} ${count === 1 ? 'record' : 'records'}`;
 }
 
+export function householdsLabel(count: number): string {
+  return `${count} ${count === 1 ? 'household' : 'households'}`;
+}
+
+export function peopleLabel(count: number): string {
+  return `${count} ${count === 1 ? 'person' : 'people'}`;
+}
+
 export function statusClusterLabel(online: boolean, pending: number): string {
   const noun = pending === 1 ? 'record' : 'records';
   return `Sync status: ${online ? 'Online' : 'Offline'}, ${pending} pending ${noun}`;

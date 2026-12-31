@@ -19,25 +19,37 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedLayout />,
     children: [
-      placeholder('/', { header: 'home', title: 'Households', step: '8' }),
-      placeholder('households/new', {
-        header: 'form',
-        title: 'New household',
-        step: '8',
-        ...backToList,
-      }),
+      {
+        path: '/',
+        lazy: () => import('./features/households/HouseholdsPage'),
+        handle: { header: 'home', title: 'Households', step: '8' } satisfies RouteHandle,
+      },
+      {
+        path: 'households/new',
+        lazy: () => import('./features/households/NewHouseholdPage'),
+        handle: {
+          header: 'form',
+          title: 'New household',
+          step: '8',
+          ...backToList,
+        } satisfies RouteHandle,
+      },
       placeholder('households/:id', {
         header: 'detail',
         title: 'Household',
         step: '9',
         ...backToList,
       }),
-      placeholder('households/:id/edit', {
-        header: 'form',
-        title: 'Edit household',
-        step: '8',
-        ...backToHousehold,
-      }),
+      {
+        path: 'households/:id/edit',
+        lazy: () => import('./features/households/EditHouseholdPage'),
+        handle: {
+          header: 'form',
+          title: 'Edit household',
+          step: '8',
+          ...backToHousehold,
+        } satisfies RouteHandle,
+      },
       placeholder('households/:id/people/new', {
         header: 'form',
         title: 'Add person',

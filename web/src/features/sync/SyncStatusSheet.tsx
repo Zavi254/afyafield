@@ -1,9 +1,10 @@
-import { Drawer } from '@mantine/core';
+import { FocusTrap, Portal } from '@mantine/core';
+import { useFocusReturn, useId } from '@mantine/hooks';
+import { useEffect } from 'react';
 import { Banner } from '../../components/Banner';
 import { SecondaryButton } from '../../components/SecondaryButton';
 import { StatusBadge } from '../../components/StatusBadge';
 import { formatLastSync, formatStorageUsed, recordsLabel } from '../../lib/format';
-import { color } from '../../theme/tokens';
 import classes from './SyncStatusSheet.module.css';
 
 interface SyncStatusSheetProps {
@@ -23,15 +24,40 @@ export function SyncStatusSheet({
   lastSyncAt,
   storageUsedBytes,
 }: SyncStatusSheetProps) {
+  const titleId = useId();
+  useFocusReturn({ opened, shouldReturnFocus: true });
+
+  useEffect(() => {
+    if (!opened) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [opened, onClose]);
+
+  if (!opened) return null;
+
   return (
-    <Drawer.Root opened={opened} onClose={onClose} position="bottom" size="auto" padding={0}>
-      <Drawer.Overlay color={color.onSurface} backgroundOpacity={0.6} />
-      <Drawer.Content className={classes.content}>
+    <Portal>
+      <div
+        className={classes.overlay}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
+      >
+        <FocusTrap active>
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            className={classes.content}
+          >
         <div className={classes.inner}>
           <div className={classes.handle} aria-hidden="true" />
-          <Drawer.Title component="h1" className={classes.title}>
+          <h1 id={titleId} className={classes.title}>
             Sync status
-          </Drawer.Title>
+          </h1>
 
           <div className={classes.rows}>
             <div className={classes.row}>
@@ -74,7 +100,9 @@ export function SyncStatusSheet({
 
           <SecondaryButton onClick={onClose}>Close</SecondaryButton>
         </div>
-      </Drawer.Content>
-    </Drawer.Root>
+          </section>
+        </FocusTrap>
+      </div>
+    </Portal>
   );
 }

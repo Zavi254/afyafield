@@ -12,6 +12,16 @@
   border-color: var(--af-outline-variant);
 }
 
+.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--af-on-surface-variant);
+}
+
+.ghost:hover {
+  background: var(--af-surface-low);
+}
+
 .destructive {
   border-color: var(--af-error);
   background: var(--af-surface);

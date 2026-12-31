@@ -1,0 +1,69 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 32px;
+}
+
+.failure:focus {
+  outline: none;
+}
+
+.field {
+  --input-height-lg: calc(3.5rem * var(--mantine-scale));
+}
+
+.field label {
+  margin-bottom: 8px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--af-on-surface);
+}
+
+.field input,
+.field textarea {
+  font-size: 15px;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--af-primary);
+}
+
+.field textarea {
+  padding-block: 16px;
+}
+
+.dropdown {
+  border-color: var(--af-outline-variant);
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.optionRoot {
+  min-height: 48px;
+  padding-inline: 16px;
+  border-radius: 0;
+}
+
+.optionRoot + .optionRoot {
+  border-top: 1px solid var(--af-outline-variant);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.recent {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--af-on-surface-variant);
+}

@@ -1,7 +1,5 @@
 import { Button, type ButtonProps, type PolymorphicComponentProps } from '@mantine/core';
 
-type PrimaryButtonProps = PolymorphicComponentProps<'button', ButtonProps>;
-
-export function PrimaryButton(props: PrimaryButtonProps) {
-  return <Button fullWidth fw={600} {...props} />;
+export function PrimaryButton<C = 'button'>(props: PolymorphicComponentProps<C, ButtonProps>) {
+  return <Button fullWidth fw={600} {...(props as ButtonProps)} />;
 }

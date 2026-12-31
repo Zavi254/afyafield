@@ -239,6 +239,16 @@ export function repoFor(chwId: string) {
       return rows.sort((a, b) => a.name.localeCompare(b.name));
     },
 
+    async clientCountsByHousehold(): Promise<Map<string, number>> {
+      const counts = new Map<string, number>();
+      await db.clients
+        .where('chwId')
+        .equals(chwId)
+        .filter((c) => !c.deleted)
+        .each((c) => counts.set(c.householdId, (counts.get(c.householdId) ?? 0) + 1));
+      return counts;
+    },
+
     async listVisits(clientId: string): Promise<LocalVisit[]> {
       const rows = await db.visits
         .where('clientId')

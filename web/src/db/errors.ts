@@ -1,6 +1,7 @@
 export interface ValidationIssue {
   path: readonly PropertyKey[];
   message: string;
+  code?: string;
 }
 
 export class ValidationError extends Error {

@@ -1,0 +1,13 @@
+.text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--af-on-surface-variant);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 4px;
+}
