@@ -1,4 +1,13 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { Component as HouseholdsPage } from './features/households/HouseholdsPage';
+import { Component as NewHouseholdPage } from './features/households/NewHouseholdPage';
+import { Component as HouseholdDetailPage } from './features/households/HouseholdDetailPage';
+import { Component as EditHouseholdPage } from './features/households/EditHouseholdPage';
+import { Component as AddPersonPage } from './features/people/AddPersonPage';
+import { Component as EditPersonPage } from './features/people/EditPersonPage';
+import { Component as NewVisitPage } from './features/visits/NewVisitPage';
+import { Component as EditVisitPage } from './features/visits/EditVisitPage';
+import { Component as LoginRoute } from './features/login/LoginRoute';
 import { ProtectedLayout } from './features/session/ProtectedLayout';
 import type { RouteHandle } from './layout/routeHandle';
 
@@ -20,12 +29,12 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/',
-        lazy: () => import('./features/households/HouseholdsPage'),
+        Component: HouseholdsPage,
         handle: { header: 'home', title: 'Households', step: '8' } satisfies RouteHandle,
       },
       {
         path: 'households/new',
-        lazy: () => import('./features/households/NewHouseholdPage'),
+        Component: NewHouseholdPage,
         handle: {
           header: 'form',
           title: 'New household',
@@ -35,7 +44,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'households/:id',
-        lazy: () => import('./features/households/HouseholdDetailPage'),
+        Component: HouseholdDetailPage,
         handle: {
           header: 'detail',
           title: 'Household',
@@ -45,7 +54,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'households/:id/edit',
-        lazy: () => import('./features/households/EditHouseholdPage'),
+        Component: EditHouseholdPage,
         handle: {
           header: 'form',
           title: 'Edit household',
@@ -55,7 +64,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'households/:id/people/new',
-        lazy: () => import('./features/people/AddPersonPage'),
+        Component: AddPersonPage,
         handle: {
           header: 'form',
           title: 'Add person',
@@ -65,7 +74,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'clients/:id/edit',
-        lazy: () => import('./features/people/EditPersonPage'),
+        Component: EditPersonPage,
         handle: {
           header: 'form',
           title: 'Edit person',
@@ -75,7 +84,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'clients/:id/visits/new',
-        lazy: () => import('./features/visits/NewVisitPage'),
+        Component: NewVisitPage,
         handle: {
           header: 'form',
           title: 'New visit',
@@ -86,7 +95,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'visits/:id',
-        lazy: () => import('./features/visits/EditVisitPage'),
+        Component: EditVisitPage,
         handle: {
           header: 'form',
           title: 'Edit visit',
@@ -99,6 +108,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-  { path: 'login', lazy: () => import('./features/login/LoginRoute') },
+  { path: 'login', Component: LoginRoute },
   ...devRoutes,
 ]);
