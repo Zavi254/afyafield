@@ -1,0 +1,36 @@
+.label {
+  margin-bottom: 8px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--af-on-surface);
+}
+
+.root {
+  padding: 4px;
+  border: 1px solid var(--af-outline-variant);
+  border-radius: 12px;
+  background: var(--af-surface-container);
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-block: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--af-on-surface-variant);
+}
+
+.segment[data-active] {
+  color: var(--af-on-primary);
+}
+
+.indicator {
+  border-radius: 10px;
+  background: var(--af-primary);
+  box-shadow: none;
+}

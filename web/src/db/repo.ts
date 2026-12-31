@@ -258,6 +258,15 @@ export function repoFor(chwId: string) {
       return rows.sort((a, b) => b.visitedAt.localeCompare(a.visitedAt));
     },
 
+    async listVisitsForClients(clientIds: readonly string[]): Promise<LocalVisit[]> {
+      if (clientIds.length === 0) return [];
+      return db.visits
+        .where('clientId')
+        .anyOf([...clientIds])
+        .filter((v) => v.chwId === chwId && !v.deleted)
+        .toArray();
+    },
+
     async getHousehold(id: string): Promise<Household | undefined> {
       return visibleTo(await db.households.get(id), chwId);
     },

@@ -77,3 +77,15 @@
   justify-content: flex-start;
   gap: 12px;
 }
+
+.contextHeader {
+  align-items: flex-start;
+  padding-top: calc(8px + env(safe-area-inset-top));
+  padding-bottom: 12px;
+}
+
+.contextSlot {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+}

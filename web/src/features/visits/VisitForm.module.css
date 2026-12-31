@@ -1,0 +1,30 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 32px;
+}
+
+.notes label {
+  margin-bottom: 8px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--af-on-surface);
+}
+
+.notes textarea {
+  padding-block: 16px;
+  font-size: 15px;
+}
+
+.notes textarea:focus {
+  border-color: var(--af-primary);
+}
+
+.helper {
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--af-on-surface-variant);
+}

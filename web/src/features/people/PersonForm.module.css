@@ -1,0 +1,30 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 32px;
+}
+
+.field {
+  --input-height-lg: calc(3.5rem * var(--mantine-scale));
+}
+
+.field label {
+  margin-bottom: 8px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--af-on-surface);
+}
+
+.field input {
+  font-size: 15px;
+}
+
+.field input:focus {
+  border-color: var(--af-primary);
+}
+
+.date {
+  font-variant-numeric: tabular-nums;
+}

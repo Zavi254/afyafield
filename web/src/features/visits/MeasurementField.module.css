@@ -1,0 +1,102 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.root {
+  --input-height-lg: calc(3.5rem * var(--mantine-scale));
+}
+
+.large {
+  --input-height-lg: calc(3.75rem * var(--mantine-scale));
+}
+
+.label {
+  margin-bottom: 4px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--af-on-surface);
+}
+
+.labelRow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.tag {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--af-on-surface-variant);
+}
+
+.description {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--af-on-surface-variant);
+}
+
+.input {
+  font-family: var(--af-font-mono);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.input::placeholder {
+  font-family: var(--mantine-font-family);
+  font-size: 15px;
+}
+
+.large .input {
+  font-size: 22px;
+}
+
+.input:focus {
+  border-color: var(--af-primary);
+}
+
+.large .input:focus {
+  border-width: 2px;
+}
+
+.input[data-error] {
+  border-width: 2px;
+  border-color: var(--af-error);
+  color: var(--af-on-surface);
+}
+
+.unit {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--af-on-surface-variant);
+}
+
+.error {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--af-error);
+}
+
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--af-status-pending);
+}
+
+.warning:not(:empty) {
+  margin-top: 4px;
+}

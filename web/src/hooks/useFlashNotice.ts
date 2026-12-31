@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
-export type FlashNotice = 'household-saved';
+export type FlashNotice = 'household-saved' | 'person-saved' | 'visit-saved';
 
 export interface FlashState {
   notice: FlashNotice;
@@ -9,13 +9,23 @@ export interface FlashState {
 
 const DISMISS_AFTER_MS = 4000;
 
+export const FLASH_COPY: Record<FlashNotice, string> = {
+  'household-saved': 'Household saved on this phone',
+  'person-saved': 'Person saved on this phone',
+  'visit-saved': 'Visit saved on this phone',
+};
+
 export function flashState(notice: FlashNotice): FlashState {
   return { notice };
 }
 
+function isFlashNotice(value: unknown): value is FlashNotice {
+  return typeof value === 'string' && Object.hasOwn(FLASH_COPY, value);
+}
+
 function readNotice(state: unknown): FlashNotice | undefined {
   if (typeof state !== 'object' || state === null || !('notice' in state)) return undefined;
-  return state.notice === 'household-saved' ? state.notice : undefined;
+  return isFlashNotice(state.notice) ? state.notice : undefined;
 }
 
 export function useFlashNotice(): FlashNotice | undefined {

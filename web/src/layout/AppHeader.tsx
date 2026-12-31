@@ -18,6 +18,7 @@ interface AppHeaderProps {
   backTo?: string;
   backLabel?: string;
   title?: string;
+  contextSlot?: (element: HTMLDivElement | null) => void;
   children?: ReactNode;
 }
 
@@ -47,6 +48,7 @@ export function AppHeader({
   backTo = '/',
   backLabel = 'Back to households',
   title,
+  contextSlot,
   children,
 }: AppHeaderProps) {
   if (variant === 'home') {
@@ -68,6 +70,15 @@ export function AppHeader({
       <header className={classes.header}>
         <BackButton to={backTo} label={backLabel} />
         <StatusCluster online={online} pendingCount={pendingCount} onClick={onOpenSync} />
+      </header>
+    );
+  }
+
+  if (contextSlot) {
+    return (
+      <header className={`${classes.header} ${classes.formStart} ${classes.contextHeader}`}>
+        <BackButton to={backTo} label={backLabel} />
+        <div ref={contextSlot} className={classes.contextSlot} />
       </header>
     );
   }
